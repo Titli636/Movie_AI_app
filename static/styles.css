@@ -1,0 +1,217 @@
+:root {
+  --ink: #101820;
+  --muted: #4d5868;
+  --paper: #fffdfa;
+  --line: #d8dee8;
+  --accent: #e35d1f;
+  --accent-soft: #ffd3bd;
+  --ok-bg: #dcfce7;
+  --ok-ink: #166534;
+  --err-bg: #fee2e2;
+  --err-ink: #991b1b;
+}
+
+* { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  font-family: "Segoe UI", "Trebuchet MS", sans-serif;
+  color: var(--ink);
+  background:
+    radial-gradient(circle at 15% 0%, #ffd8bf 0%, transparent 32%),
+    radial-gradient(circle at 80% 10%, #b9efdc 0%, transparent 28%),
+    linear-gradient(135deg, #fff7ea 0%, #f8fff9 100%);
+  animation: page-in 460ms ease-out;
+}
+
+a { color: #155e75; }
+
+.page {
+  width: min(1100px, 94vw);
+  margin: 1.2rem auto 2.6rem;
+  display: grid;
+  gap: 1rem;
+}
+
+.narrow { width: min(500px, 94vw); margin-top: 4rem; }
+
+.card {
+  background: rgba(255, 255, 255, 0.84);
+  border: 1px solid var(--line);
+  border-radius: 18px;
+  padding: 1rem;
+  backdrop-filter: blur(10px);
+  box-shadow: 0 10px 24px rgba(16, 24, 32, 0.08);
+  opacity: 0;
+  transform: translateY(8px);
+  animation: rise-in 420ms ease forwards;
+}
+
+.hero h1 { margin: 0.3rem 0; }
+.eyebrow { margin: 0; color: #0f766e; font-size: 0.84rem; text-transform: uppercase; letter-spacing: 0.07em; }
+
+.card-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.7rem;
+}
+
+.row-actions { display: flex; gap: 0.5rem; }
+
+.grid-two {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 1rem;
+}
+
+.form-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0.75rem;
+}
+
+.form-grid.single { grid-template-columns: 1fr; }
+
+.field { display: grid; gap: 0.35rem; }
+.field.actions { align-self: end; }
+.field.check { align-self: end; }
+
+label { font-weight: 600; font-size: 0.9rem; }
+
+input, select {
+  width: 100%;
+  border: 1px solid #c8d2e1;
+  border-radius: 10px;
+  padding: 0.58rem 0.7rem;
+  font: inherit;
+  background: #fff;
+}
+
+button {
+  border: 0;
+  background: linear-gradient(110deg, #e35d1f, #f2944a);
+  color: #fff;
+  border-radius: 10px;
+  padding: 0.62rem 0.9rem;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+button.small { padding: 0.45rem 0.6rem; font-size: 0.82rem; }
+button.alt { background: linear-gradient(110deg, #64748b, #94a3b8); }
+
+.chip {
+  border: 1px solid #ffd0b6;
+  background: #fff0e8;
+  color: #8e3e11;
+  border-radius: 999px;
+  padding: 0.2rem 0.7rem;
+  text-decoration: none;
+  font-size: 0.8rem;
+}
+
+.alert {
+  border-radius: 10px;
+  padding: 0.55rem 0.7rem;
+}
+.alert-success { background: var(--ok-bg); color: var(--ok-ink); border: 1px solid #86efac; }
+.alert-error { background: var(--err-bg); color: var(--err-ink); border: 1px solid #fca5a5; }
+.alert-info { background: #dbeafe; color: #1e3a8a; border: 1px solid #93c5fd; }
+
+.muted { color: var(--muted); margin: 0.25rem 0; }
+
+.list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 0.55rem;
+}
+
+.list li {
+  background: #fff;
+  border: 1px solid #e2e8f0;
+  border-radius: 10px;
+  padding: 0.55rem 0.65rem;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.rec-row {
+  display: flex;
+  justify-content: space-between;
+  gap: 0.8rem;
+}
+
+.feedback-form {
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+  min-width: 130px;
+}
+
+.table-wrap { overflow-x: auto; }
+
+table { width: 100%; border-collapse: collapse; }
+th, td { padding: 0.55rem 0.35rem; border-bottom: 1px solid #e2e8f0; text-align: left; }
+
+.big { font-size: 1.7rem; margin: 0.3rem 0; font-weight: 800; }
+
+@media (max-width: 900px) {
+  .grid-two, .form-grid { grid-template-columns: 1fr; }
+  .rec-row { flex-direction: column; }
+  .feedback-form { flex-direction: row; }
+}
+
+button:hover {
+  transform: translateY(-1px);
+  box-shadow: 0 8px 18px rgba(227, 93, 31, 0.25);
+}
+
+
+.page .card:nth-child(1) { animation-delay: 40ms; }
+.page .card:nth-child(2) { animation-delay: 90ms; }
+.page .card:nth-child(3) { animation-delay: 130ms; }
+.page .card:nth-child(4) { animation-delay: 170ms; }
+.page .card:nth-child(5) { animation-delay: 210ms; }
+
+.list li {
+  animation: item-in 340ms ease both;
+}
+
+@keyframes page-in {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+@keyframes rise-in {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes item-in {
+  from {
+    opacity: 0;
+    transform: translateX(-6px);
+  }
+  to {
+    opacity: 1;
+    transform: translateX(0);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  * {
+    animation: none !important;
+    transition: none !important;
+  }
+}

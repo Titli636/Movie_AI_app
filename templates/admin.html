@@ -1,0 +1,76 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Admin - Movie AI</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='styles.css') }}" />
+  </head>
+  <body>
+    <main class="page">
+      <header class="card card-head">
+        <h1>Admin Dashboard</h1>
+        <a class="chip" href="{{ url_for('index') }}">Back</a>
+      </header>
+
+      <section class="grid-two">
+        <article class="card"><h3>Total Users</h3><p class="big">{{ metrics.users }}</p></article>
+        <article class="card"><h3>Total Ratings</h3><p class="big">{{ metrics.ratings }}</p></article>
+      </section>
+
+      <section class="grid-two">
+        <article class="card">
+          <h3>Model Quality</h3>
+          <p>Evaluated users: <strong>{{ metrics.evaluated_users }}</strong></p>
+          <p>Hit Rate@5: <strong>{{ '%.2f'|format(metrics.hit_rate_at_5) }}</strong></p>
+        </article>
+        <article class="card">
+          <h3>Data Quality Alerts</h3>
+          {% if metrics.issues %}
+            <ul class="list">{% for i in metrics.issues %}<li>{{ i }}</li>{% endfor %}</ul>
+          {% else %}
+            <p class="muted">No major alerts.</p>
+          {% endif %}
+        </article>
+      </section>
+
+      <section class="card">
+        <h3>Top Genres</h3>
+        <ul class="list">
+          {% for g, c in metrics.top_genres %}
+            <li><span>{{ g }}</span><strong>{{ c }}</strong></li>
+          {% endfor %}
+        </ul>
+      </section>
+
+
+      <section class="card">
+        <h3>Users Activity</h3>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>User</th>
+                <th>Ratings</th>
+                <th>Avg Rating</th>
+                <th>Last Activity</th>
+              </tr>
+            </thead>
+            <tbody>
+              {% for u in metrics.user_stats %}
+                <tr>
+                  <td>{{ u.username }}</td>
+                  <td>{{ u.ratings_count }}</td>
+                  <td>{{ '%.2f'|format(u.avg_rating) }}</td>
+                  <td>{{ u.last_activity }}</td>
+                </tr>
+              {% else %}
+                <tr><td colspan="4">No users yet.</td></tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+      </section>
+    </main>
+  </body>
+</html>

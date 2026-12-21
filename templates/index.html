@@ -1,0 +1,143 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Movie Taste Intelligence</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='styles.css') }}" />
+  </head>
+  <body>
+    <main class="page">
+      <header class="card hero">
+        <div class="card-head">
+          <div>
+            <p class="eyebrow">Hybrid AI + ML Recommender</p>
+            <h1>Movie Taste Intelligence</h1>
+            <p class="muted">Logged in as <strong>{{ username }}</strong> ({{ role }})</p>
+          </div>
+          <div class="row-actions">
+            {% if role == 'admin' %}<a class="chip" href="{{ url_for('admin') }}">Admin</a>{% endif %}
+            <a class="chip" href="{{ url_for('logout') }}">Logout</a>
+          </div>
+        </div>
+      </header>
+
+      {% if message %}
+        <div class="alert alert-{{ message_type }}">{{ message }}</div>
+      {% endif %}
+
+      <section class="card">
+        <h2>Add or Update Movie</h2>
+        <form method="post" class="form-grid">
+          <input type="hidden" name="action" value="add_movie" />
+          <div class="field"><label>Title</label><input name="movie_title" required /></div>
+          <div class="field"><label>Genres (comma)</label><input name="movie_genres" placeholder="action, sci-fi" required /></div>
+          <div class="field"><label>Rating (1-5)</label><input name="movie_rating" type="number" min="1" max="5" step="0.5" value="4" required /></div>
+          <div class="field"><label>Year</label><input name="movie_year" type="number" min="1900" max="2100" /></div>
+          <div class="field"><label>Language</label><input name="movie_language" placeholder="english" /></div>
+          <div class="field"><label>Runtime (minutes)</label><input name="movie_runtime" type="number" min="30" max="400" /></div>
+          <div class="field"><label>Mood</label>
+            <select name="movie_mood">
+              <option value="">--</option>
+              <option value="feel-good">feel-good</option>
+              <option value="dark">dark</option>
+              <option value="mind-bending">mind-bending</option>
+              <option value="adventure">adventure</option>
+            </select>
+          </div>
+          <div class="field check"><label><input type="checkbox" name="movie_family_safe" value="1" /> Family safe</label></div>
+          <div class="field actions"><button type="submit">Save / Update</button></div>
+        </form>
+      </section>
+
+      <section class="grid-two">
+        <article class="card">
+          <h3>Search + Filters</h3>
+          <p class="muted">Filters are strict (AND). If too many are filled, results can become zero.</p>
+          <form method="get" class="form-grid single">
+            <div class="field"><label>Search</label><input name="search" value="{{ filters.search }}" placeholder="title contains..." /></div>
+            <div class="field"><label>Language</label><input name="language" value="{{ filters.language }}" /></div>
+            <div class="field"><label>Mood</label>
+              <select name="mood">
+                <option value="" {% if not filters.mood %}selected{% endif %}>--</option>
+                <option value="feel-good" {% if filters.mood=='feel-good' %}selected{% endif %}>feel-good</option>
+                <option value="dark" {% if filters.mood=='dark' %}selected{% endif %}>dark</option>
+                <option value="mind-bending" {% if filters.mood=='mind-bending' %}selected{% endif %}>mind-bending</option>
+                <option value="adventure" {% if filters.mood=='adventure' %}selected{% endif %}>adventure</option>
+              </select>
+            </div>
+            <div class="field"><label>Year from</label><input type="number" name="year_min" value="{{ filters.year_min }}" /></div>
+            <div class="field"><label>Max runtime</label><input type="number" name="runtime_max" value="{{ filters.runtime_max }}" /></div>
+            <div class="field"><label>Preferred genres (cold start)</label><input name="preferred_genres" value="{{ filters.preferred_genres }}" /></div>
+            <div class="field check"><label><input type="checkbox" name="family_safe" value="1" {% if filters.family_safe %}checked{% endif %} /> Family safe only</label></div>
+            <button type="submit">Apply Filters</button>
+            <a class="chip" href="{{ url_for('index') }}">Clear Filters</a>
+          </form>
+
+          {% if is_cold_start %}
+            <p class="muted">Cold-start wizard active: you have fewer than 3 ratings. Add more movies or use preferred genres.</p>
+          {% endif %}
+        </article>
+
+        <article class="card">
+          <h3>Top Liked Genres</h3>
+          <ul class="list">
+            {% for g, s in top_genres %}
+              <li><span>{{ g }}</span><strong>{{ '%.1f'|format(s) }}</strong></li>
+            {% else %}
+              <li>No profile yet</li>
+            {% endfor %}
+          </ul>
+        </article>
+      </section>
+
+      <section class="card">
+        <h3>Recommendations</h3>
+        {% if rec_reason %}<p class="muted">{{ rec_reason }}</p>{% endif %}
+        <ul class="list">
+          {% for r in recommendations %}
+            <li class="rec-row">
+              <div>
+                <strong>{{ r.title }}</strong>
+                <p class="muted">Score: {{ '%.2f'|format(r.score) }}</p>
+                <p class="muted">Why: {{ r.explanation }}</p>
+              </div>
+              <form method="post" class="feedback-form">
+                <input type="hidden" name="action" value="feedback" />
+                <input type="hidden" name="movie_id" value="{{ r.movie_id }}" />
+                <button name="feedback" value="like" class="small">Like</button>
+                <button name="feedback" value="dislike" class="small">Dislike</button>
+                <button name="feedback" value="not_interested" class="small alt">Not Interested</button>
+              </form>
+            </li>
+          {% else %}
+            <li>No recommendations available.</li>
+          {% endfor %}
+        </ul>
+      </section>
+
+      <section class="card">
+        <h3>Your Rated Movies</h3>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>Title</th><th>Genres</th><th>Rating</th><th>Year</th><th>Lang</th><th>Runtime</th></tr></thead>
+            <tbody>
+              {% for m in movies %}
+                <tr>
+                  <td>{{ m.title }}</td>
+                  <td>{{ m.genres|join(', ') }}</td>
+                  <td>{{ m.rating }}</td>
+                  <td>{{ m.year or '-' }}</td>
+                  <td>{{ m.language or '-' }}</td>
+                  <td>{{ m.runtime_min or '-' }}</td>
+                </tr>
+              {% else %}
+                <tr><td colspan="6">No movies rated yet.</td></tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+      </section>
+    </main>
+  </body>
+</html>
